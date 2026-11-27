@@ -116,18 +116,14 @@ function LeaderboardPage({ teams, status, error, loading, lastUpdated, onRefresh
   return (
     <main className="page-shell">
       <Header status={status} lastUpdated={lastUpdated} onRefresh={onRefresh} />
-      <section className="hero-panel">
+      <section className="hero-panel" aria-label="Bootcamp 2026">
         <div className="hero-copy">
           <span className="eyebrow"><span className="live-dot" /> THE COMPETITION IS ON</span>
-          <h1>LIVE TEAM<br /><em>LEADERBOARD</em></h1>
-          <p>Compete together. Win together.</p>
           <div className="hero-stats">
             <div><strong>{teams.length.toString().padStart(2, "0")}</strong><span>ACTIVE TEAMS</span></div>
             <div><strong>{totalMembers}</strong><span>PARTICIPANTS</span></div>
           </div>
         </div>
-        <div className="hero-sun" aria-hidden="true"><span /></div>
-        <div className="hero-mountains" aria-hidden="true" />
       </section>
 
       <section className="leaderboard-section">
