@@ -93,7 +93,7 @@ function Header({ status, lastUpdated, onRefresh, display = false }) {
   return (
     <header className="site-header">
       <Link to="/" className="brand-lockup" aria-label="Bootcamp 2026 home">
-        <span className="brand-sun">☀</span>
+        <img className="brand-logo" src="/mini-logo.png" alt="" />
         <span><strong>BOOTCAMP <b>2026</b></strong><small>TEAM COMPETITION</small></span>
       </Link>
       <div className="header-actions">
@@ -195,6 +195,7 @@ function InvitationPage({ status, lastUpdated }) {
           </Link>
         </nav>
       </div>
+      <Footer />
     </main>
   );
 }
@@ -343,7 +344,7 @@ function DisplayPage({ teams, status, lastUpdated, loading }) {
   return (
     <main className="display-shell">
       <header className="display-header">
-        <div className="brand-lockup"><span className="brand-sun">☀</span><span><strong>BOOTCAMP <b>2026</b></strong><small>LIVE TEAM COMPETITION</small></span></div>
+        <div className="brand-lockup"><img className="brand-logo" src="/mini-logo.png" alt="" /><span><strong>BOOTCAMP <b>2026</b></strong><small>LIVE TEAM COMPETITION</small></span></div>
         <div className="display-center"><span className="live-dot" /> LIVE TEAM LEADERBOARD</div>
         <div className="display-clock">{clock.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}<small>{clock.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</small></div>
         <button className="icon-button display-fullscreen" onClick={fullscreen} title="Fullscreen"><Monitor size={18} /></button>
@@ -361,7 +362,7 @@ function DisplayPage({ teams, status, lastUpdated, loading }) {
           ))}
         </div>
       )}
-      <footer className="display-footer"><StatusPill status={status} /><span>LAST UPDATE {formatTime(lastUpdated)}</span><span>BOOTCAMP 2026</span></footer>
+      <footer className="display-footer"><StatusPill status={status} /><span>LAST UPDATE {formatTime(lastUpdated)}</span><span>BOOTCAMP 2026</span><span className="display-powered-by">Powered By Skala Studio</span></footer>
     </main>
   );
 }
@@ -373,10 +374,10 @@ function EmptyState({ title = "Belum ada team yang tersedia" }) {
   return <div className="empty-state"><Medal size={32} /><h3>{title}</h3><p>Pastikan data team sudah tersedia di Google Sheets.</p></div>;
 }
 function Footer() {
-  return <footer className="site-footer"><span>☀ BOOTCAMP 2026</span><span>COMPETE TOGETHER. WIN TOGETHER.</span></footer>;
+  return <footer className="site-footer"><span>☀ BOOTCAMP 2026</span><span>COMPETE TOGETHER. WIN TOGETHER.</span><span className="powered-by">Powered By Skala Studio</span></footer>;
 }
 function NotFound() {
-  return <main className="page-shell"><div className="empty-state"><h2>Halaman tidak ditemukan</h2><Link to="/" className="back-button">Kembali ke leaderboard</Link></div></main>;
+  return <main className="page-shell"><div className="empty-state"><h2>Halaman tidak ditemukan</h2><Link to="/" className="back-button">Kembali ke leaderboard</Link></div><Footer /></main>;
 }
 
 export default App;
