@@ -3,7 +3,7 @@ import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, MapPin, Medal,
-  Monitor, RefreshCw, Signal, SignalZero, Trophy, Users, Wifi, WifiOff
+  Joystick, Monitor, RefreshCw, Signal, SignalZero, Trophy, Users, Wifi, WifiOff
 } from "lucide-react";
 import { fetchLeaderboard, getPollInterval, isDemoMode } from "./services/googleSheetsApi";
 import { formatScore, rankTeams } from "./utils/ranking";
@@ -90,6 +90,7 @@ function StatusPill({ status }) {
 }
 
 function Header({ status, lastUpdated, onRefresh, display = false }) {
+  const location = useLocation();
   return (
     <header className="site-header">
       <Link to="/" className="brand-lockup" aria-label="Bootcamp 2026 home">
@@ -97,6 +98,7 @@ function Header({ status, lastUpdated, onRefresh, display = false }) {
         <span><strong>BOOTCAMP <b>2026</b></strong><small>TEAM COMPETITION</small></span>
       </Link>
       <div className="header-actions">
+        {!display && location.pathname !== "/" && <HomeButton />}
         <StatusPill status={status} />
         {!display && <Link className="display-link invitation-link" to="/invitation"><CalendarDays size={15} /> <span>Invitation</span></Link>}
         {!display && <Link className="display-link best-sales-link" to="/best-sales"><Crown size={15} /> <span>Best Sales</span></Link>}
@@ -106,6 +108,13 @@ function Header({ status, lastUpdated, onRefresh, display = false }) {
       <div className="last-updated"><Clock3 size={12} /> Update: {formatTime(lastUpdated)}</div>
     </header>
   );
+}
+
+function HomeButton({ display = false }) {
+  return <Link to="/" className={`home-game-button${display ? " home-game-button-display" : ""}`} aria-label="Kembali ke home" title="Kembali ke home">
+    <Joystick size={18} strokeWidth={2.4} />
+    {!display && <span>Home</span>}
+  </Link>;
 }
 
 function BestSalesPage({ status, lastUpdated }) {
@@ -345,6 +354,7 @@ function DisplayPage({ teams, status, lastUpdated, loading }) {
     <main className="display-shell">
       <header className="display-header">
         <div className="brand-lockup"><img className="brand-logo" src="/mini-logo.png" alt="" /><span><strong>BOOTCAMP <b>2026</b></strong><small>LIVE TEAM COMPETITION</small></span></div>
+        <HomeButton display />
         <div className="display-center"><span className="live-dot" /> LIVE TEAM LEADERBOARD</div>
         <div className="display-clock">{clock.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}<small>{clock.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</small></div>
         <button className="icon-button display-fullscreen" onClick={fullscreen} title="Fullscreen"><Monitor size={18} /></button>
@@ -380,7 +390,7 @@ function Footer() {
   return <footer className="site-footer"><div className="site-footer-meta"><span className="footer-brand"><img src="/mini-logo.png" alt="" /> BOOTCAMP 2026</span><span>COMPETE TOGETHER. WIN TOGETHER.</span></div><span className="powered-by">Powered By Skala Studio</span></footer>;
 }
 function NotFound() {
-  return <main className="page-shell"><div className="empty-state"><h2>Halaman tidak ditemukan</h2><Link to="/" className="back-button">Kembali ke leaderboard</Link></div><Footer /></main>;
+  return <main className="page-shell"><div className="empty-state"><h2>Halaman tidak ditemukan</h2><Link to="/" className="back-button">Kembali ke leaderboard</Link><HomeButton /></div><Footer /></main>;
 }
 
 export default App;
