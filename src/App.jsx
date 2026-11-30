@@ -3,7 +3,7 @@ import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, MapPin, Medal,
-  Joystick, Monitor, RefreshCw, Signal, SignalZero, Trophy, Users, Wifi, WifiOff
+  Monitor, RefreshCw, Signal, SignalZero, Trophy, Users, Wifi, WifiOff
 } from "lucide-react";
 import { fetchLeaderboard, getPollInterval, isDemoMode } from "./services/googleSheetsApi";
 import { formatScore, rankTeams } from "./utils/ranking";
@@ -112,8 +112,7 @@ function Header({ status, lastUpdated, onRefresh, display = false }) {
 
 function HomeButton({ display = false }) {
   return <Link to="/" className={`home-game-button${display ? " home-game-button-display" : ""}`} aria-label="Kembali ke home" title="Kembali ke home">
-    <Joystick size={18} strokeWidth={2.4} />
-    {!display && <span>Home</span>}
+    <Trophy size={19} strokeWidth={2.4} />
   </Link>;
 }
 
