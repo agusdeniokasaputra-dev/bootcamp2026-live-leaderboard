@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowLeft, ArrowUpRight, Clock3, Crown, ExternalLink, Medal,
-  Monitor, RefreshCw, Signal, SignalZero, Users, Wifi, WifiOff
+  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, MapPin, Medal,
+  Monitor, RefreshCw, Signal, SignalZero, Trophy, Users, Wifi, WifiOff
 } from "lucide-react";
 import { fetchLeaderboard, getPollInterval, isDemoMode } from "./services/googleSheetsApi";
 import { formatScore, rankTeams } from "./utils/ranking";
@@ -71,6 +71,7 @@ function App() {
           <DisplayPage teams={teams} status={status} lastUpdated={data.lastUpdated} loading={loading} />
         } />
         <Route path="/best-sales" element={<BestSalesPage status={status} lastUpdated={data.lastUpdated} />} />
+        <Route path="/invitation" element={<InvitationPage status={status} lastUpdated={data.lastUpdated} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
@@ -97,6 +98,7 @@ function Header({ status, lastUpdated, onRefresh, display = false }) {
       </Link>
       <div className="header-actions">
         <StatusPill status={status} />
+        {!display && <Link className="display-link invitation-link" to="/invitation"><CalendarDays size={15} /> <span>Invitation</span></Link>}
         {!display && <Link className="display-link best-sales-link" to="/best-sales"><Crown size={15} /> <span>Best Sales</span></Link>}
         {!display && <Link className="display-link" to="/display"><Monitor size={15} /> <span>TV Display</span></Link>}
         {!display && <button className="icon-button" onClick={onRefresh} title="Refresh data"><RefreshCw size={16} /></button>}
@@ -134,6 +136,65 @@ function BestSalesPage({ status, lastUpdated }) {
         <p className="sales-date">4 Desember 2026 · 17.00 WITA</p>
       </section>
       <Footer />
+    </main>
+  );
+}
+
+function InvitationPage({ status, lastUpdated }) {
+  const target = new Date("2026-12-04T10:00:00+08:00").getTime();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const remaining = Math.max(0, Math.floor((target - now) / 1000));
+  const units = [
+    ["DAYS", Math.floor(remaining / 86400)],
+    ["HOURS", Math.floor((remaining % 86400) / 3600)],
+    ["MINUTES", Math.floor((remaining % 3600) / 60)],
+    ["SECONDS", remaining % 60]
+  ];
+
+  return (
+    <main className="invitation-page">
+      <Header status={status} lastUpdated={lastUpdated} />
+      <div className="invitation-content">
+        <img className="invitation-logo" src="/logo_bootcamp.png" alt="Bootcamp 2026" />
+        <p className="invitation-kicker">HEY! YOU ARE INVITED TO</p>
+        <h1>BALI<br />BOOTCAMP<br /><span>2026</span></h1>
+
+        <section className="invitation-countdown" aria-label="Hitung mundur menuju Bootcamp">
+          <h2>COUNTDOWN TO BOOTCAMP</h2>
+          <div className="invitation-countdown-grid">
+            {units.map(([label, value]) => (
+              <div className="invitation-countdown-unit" key={label}>
+                <strong>{String(value).padStart(2, "0")}</strong><span>{label}</span>
+              </div>
+            ))}
+          </div>
+          <p className="invitation-date"><CalendarDays size={21} /> <span>4 DESEMBER 2026</span></p>
+          <p className="invitation-time">10.00 WITA</p>
+        </section>
+
+        <section className="invitation-location">
+          <MapPin className="invitation-pin" size={46} fill="currentColor" />
+          <div className="invitation-location-copy"><span>LOKASI</span><strong>Riak Coffee</strong><p>Pancasari, Buleleng, Bali</p></div>
+          <a className="maps-button" href="https://www.google.com/maps/search/?api=1&query=Riak+Coffee+Pancasari+Buleleng+Bali" target="_blank" rel="noreferrer" aria-label="Buka lokasi Riak Coffee di Google Maps">
+            <ExternalLink size={31} /><span>Buka di Google Maps</span>
+          </a>
+        </section>
+
+        <nav className="invitation-shortcuts" aria-label="Menu Bootcamp">
+          <Link className="invitation-shortcut games-shortcut" to="/">
+            <Trophy className="shortcut-icon" size={43} fill="currentColor" />
+            <strong>BOOTCAMP<br />GAMES SCORE</strong><span className="shortcut-arrow"><ArrowUpRight size={25} /></span>
+          </Link>
+          <Link className="invitation-shortcut sales-shortcut" to="/best-sales">
+            <BarChart3 className="shortcut-icon" size={43} />
+            <strong>BEST SALES<br />2026</strong><span className="shortcut-arrow"><ArrowUpRight size={25} /></span>
+          </Link>
+        </nav>
+      </div>
     </main>
   );
 }
