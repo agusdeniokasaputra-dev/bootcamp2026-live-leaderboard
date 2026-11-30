@@ -362,7 +362,10 @@ function DisplayPage({ teams, status, lastUpdated, loading }) {
           ))}
         </div>
       )}
-      <footer className="display-footer"><StatusPill status={status} /><span>LAST UPDATE {formatTime(lastUpdated)}</span><span>BOOTCAMP 2026</span><span className="display-powered-by">Powered By Skala Studio</span></footer>
+      <footer className="display-footer">
+        <div className="display-footer-meta"><StatusPill status={status} /><span>LAST UPDATE {formatTime(lastUpdated)}</span><span className="footer-brand"><img src="/mini-logo.png" alt="" /> BOOTCAMP 2026</span></div>
+        <span className="display-powered-by">Powered By Skala Studio</span>
+      </footer>
     </main>
   );
 }
@@ -374,7 +377,7 @@ function EmptyState({ title = "Belum ada team yang tersedia" }) {
   return <div className="empty-state"><Medal size={32} /><h3>{title}</h3><p>Pastikan data team sudah tersedia di Google Sheets.</p></div>;
 }
 function Footer() {
-  return <footer className="site-footer"><span>☀ BOOTCAMP 2026</span><span>COMPETE TOGETHER. WIN TOGETHER.</span><span className="powered-by">Powered By Skala Studio</span></footer>;
+  return <footer className="site-footer"><div className="site-footer-meta"><span className="footer-brand"><img src="/mini-logo.png" alt="" /> BOOTCAMP 2026</span><span>COMPETE TOGETHER. WIN TOGETHER.</span></div><span className="powered-by">Powered By Skala Studio</span></footer>;
 }
 function NotFound() {
   return <main className="page-shell"><div className="empty-state"><h2>Halaman tidak ditemukan</h2><Link to="/" className="back-button">Kembali ke leaderboard</Link></div><Footer /></main>;
