@@ -70,6 +70,7 @@ function App() {
         <Route path="/display" element={
           <DisplayPage teams={teams} status={status} lastUpdated={data.lastUpdated} loading={loading} />
         } />
+        <Route path="/best-sales" element={<BestSalesPage status={status} lastUpdated={data.lastUpdated} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
@@ -96,11 +97,44 @@ function Header({ status, lastUpdated, onRefresh, display = false }) {
       </Link>
       <div className="header-actions">
         <StatusPill status={status} />
+        {!display && <Link className="display-link best-sales-link" to="/best-sales"><Crown size={15} /> <span>Best Sales</span></Link>}
         {!display && <Link className="display-link" to="/display"><Monitor size={15} /> <span>TV Display</span></Link>}
         {!display && <button className="icon-button" onClick={onRefresh} title="Refresh data"><RefreshCw size={16} /></button>}
       </div>
       <div className="last-updated"><Clock3 size={12} /> Update: {formatTime(lastUpdated)}</div>
     </header>
+  );
+}
+
+function BestSalesPage({ status, lastUpdated }) {
+  const target = new Date("2026-12-04T17:00:00+08:00").getTime();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const remaining = Math.max(0, Math.floor((target - now) / 1000));
+  const units = [
+    ["HARI", Math.floor(remaining / 86400)],
+    ["JAM", Math.floor((remaining % 86400) / 3600)],
+    ["MENIT", Math.floor((remaining % 3600) / 60)],
+    ["DETIK", remaining % 60]
+  ];
+
+  return (
+    <main className="page-shell">
+      <Header status={status} lastUpdated={lastUpdated} />
+      <section className="best-sales-panel">
+        <span className="eyebrow dark-eyebrow"><Crown size={14} /> BOOTCAMP 2026</span>
+        <h1>Best Sales</h1>
+        <p className="best-sales-announcement">Annouced Soon</p>
+        <div className="sales-countdown" aria-label="Hitung mundur menuju pengumuman Best Sales">
+          {units.map(([label, value]) => <div className="countdown-unit" key={label}><strong>{String(value).padStart(2, "0")}</strong><span>{label}</span></div>)}
+        </div>
+        <p className="sales-date">4 Desember 2026 · 17.00 WITA</p>
+      </section>
+      <Footer />
+    </main>
   );
 }
 
