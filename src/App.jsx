@@ -472,7 +472,7 @@ function TeamDetailPage({ teams, members, history, status }) {
           <section className="content-card">
             <div className="card-heading"><h2>Team Members</h2><span>{teamMembers.length}</span></div>
             {teamMembers.length ? <div className="member-grid">{teamMembers.map((member, index) =>
-              <div className="member-item" key={member.id}><span>{String(index + 1).padStart(2, "0")}</span><strong>{member.name}</strong>{member.role && <small className={`member-role${member.role.toLowerCase() === "korti" ? " member-role-korti" : ""}`}>{member.role}</small>}</div>
+              <div className="member-item" key={member.id}><span>{String(index + 1).padStart(2, "0")}</span><strong>{member.name}</strong>{member.role && <small className={`member-role${member.role.trim().toLowerCase() === "korti" ? " member-role-korti" : ""}`}>{member.role.trim().toLowerCase() === "korti" ? "KORTI" : member.role}</small>}</div>
             )}</div> : <p className="muted">Belum ada data anggota.</p>}
           </section>
           <section className="content-card">
