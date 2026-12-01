@@ -257,9 +257,9 @@ function BestSalesListPage({ status, lastUpdated, preview = false }) {
               <Crown className="sales-region-crown" size={25} />
             </header>
             <div className="sales-winners">
-              {region.sales.map(([branch, name, location], personIndex) => (
+              {region.sales.map(([branch, name, location]) => (
                 <div className="sales-winner" key={branch}>
-                  <span className="sales-winner-medal" aria-hidden="true">{personIndex === 0 ? "✦" : "★"}</span>
+                  <span className="sales-winner-medal" aria-hidden="true">★</span>
                   <span className="sales-winner-branch">{branch}</span>
                   <strong>{name}</strong>
                   <small className="sales-winner-location">{location}</small>
