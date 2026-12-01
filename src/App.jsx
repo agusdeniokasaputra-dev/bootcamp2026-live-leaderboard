@@ -505,7 +505,7 @@ function pickRandomMembers(pool, count) {
 
 function RandomNamesPage({ members, status, lastUpdated, loading }) {
   const storageKey = "bootcamp2026-random-name-drawn-members";
-  const animationTimers = useRef({ roll: null, finish: null });
+  const animationTimers = useRef({ roll: null, finish: null, fireworks: null });
   const eligibleMembers = useMemo(() => members
     .filter((member) => member.name?.trim())
     .map((member) => ({ ...member, drawKey: String(member.id || `${member.teamId}:${member.name.trim().toLowerCase()}`) })), [members]);
@@ -521,6 +521,7 @@ function RandomNamesPage({ members, status, lastUpdated, loading }) {
   const [latestDraw, setLatestDraw] = useState([]);
   const [rollingNames, setRollingNames] = useState([]);
   const [isDrawing, setIsDrawing] = useState(false);
+  const [showFireworks, setShowFireworks] = useState(false);
   const [drawError, setDrawError] = useState("");
   const drawnSet = useMemo(() => new Set(drawnKeys), [drawnKeys]);
   const remainingMembers = useMemo(() => eligibleMembers.filter((member) => !drawnSet.has(member.drawKey)), [eligibleMembers, drawnSet]);
@@ -536,6 +537,7 @@ function RandomNamesPage({ members, status, lastUpdated, loading }) {
   useEffect(() => () => {
     window.clearInterval(animationTimers.current.roll);
     window.clearTimeout(animationTimers.current.finish);
+    window.clearTimeout(animationTimers.current.fireworks);
   }, []);
 
   const drawNames = () => {
@@ -549,6 +551,8 @@ function RandomNamesPage({ members, status, lastUpdated, loading }) {
       setDrawnKeys((previous) => [...new Set([...previous, ...selected.map((member) => member.drawKey)])]);
       setDrawError(selected.length < Number(drawCount) ? `Tersisa ${selected.length} nama, jadi semua nama yang tersedia ditampilkan.` : "");
       setIsDrawing(false);
+      setShowFireworks(true);
+      animationTimers.current.fireworks = window.setTimeout(() => setShowFireworks(false), 4600);
     };
 
     setLatestDraw([]);
@@ -569,11 +573,20 @@ function RandomNamesPage({ members, status, lastUpdated, loading }) {
 
   return (
     <main className="page-shell random-names-page">
+      {showFireworks && <div className="random-fireworks" aria-hidden="true">
+        {[0, 1, 2].map((burst) => <div className="random-firework-burst" key={burst}>
+          {Array.from({ length: 18 }, (_, index) => {
+            const angle = (Math.PI * 2 * index) / 18;
+            const radius = 65 + ((index * 19 + burst * 13) % 70);
+            const colors = ["#ffcf55", "#ff6688", "#65d6ff", "#a888ff", "#69e6a6"];
+            return <i key={`${burst}-${index}`} style={{ "--spark-x": `${Math.cos(angle) * radius}px`, "--spark-y": `${Math.sin(angle) * radius}px`, "--spark-color": colors[(index + burst) % colors.length], "--spark-delay": `${(index % 5) * 35}ms` }} />;
+          })}
+        </div>)}
+      </div>}
       <Header status={status} lastUpdated={lastUpdated} />
       <section className="random-names-hero">
         <span className="random-names-kicker"><Shuffle size={15} /> BOOTCAMP 2026 · NAME DRAW</span>
-        <h1>Acak Nama</h1>
-        <p>Setiap nama hanya akan terpilih satu kali sampai seluruh anggota mendapat giliran.</p>
+        <h1>Undian Doorprize</h1>
       </section>
       <section className="random-names-panel">
         <div className="random-names-controls">
