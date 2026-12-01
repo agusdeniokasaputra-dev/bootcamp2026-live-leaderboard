@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, Home, MapPin, Medal, Music2,
+  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, Home, MapPin, Maximize, Medal, Minimize, Music2,
   Monitor, RefreshCw, Shuffle, Signal, SignalZero, Trophy, Users, Volume2, Wifi, WifiOff
 } from "lucide-react";
 import { fetchLeaderboard, getPollInterval, isDemoMode } from "./services/googleSheetsApi";
@@ -93,7 +93,7 @@ function StatusPill({ status }) {
   return <span className={`status-pill ${cls}`}>{icon}{label}</span>;
 }
 
-function Header({ status, lastUpdated, onRefresh, display = false, invitationOnly = false }) {
+function Header({ status, lastUpdated, onRefresh, display = false, invitationOnly = false, showFullscreen = false, isFullscreen = false, onToggleFullscreen }) {
   const location = useLocation();
   const brandContent = <>
     <img className="brand-logo" src="/mini-logo.png" alt="" />
@@ -106,6 +106,7 @@ function Header({ status, lastUpdated, onRefresh, display = false, invitationOnl
         {!display && !invitationOnly && location.pathname !== "/" && <HomeButton />}
         <StatusPill status={status} />
         {!display && <Link className="display-link invitation-link" to="/invitation"><Home size={15} /> <span>Invitation</span></Link>}
+        {showFullscreen && <button className="icon-button random-fullscreen-button" onClick={onToggleFullscreen} title={isFullscreen ? "Keluar fullscreen" : "Masuk fullscreen"} aria-label={isFullscreen ? "Keluar fullscreen" : "Masuk fullscreen"}>{isFullscreen ? <Minimize size={16} /> : <Maximize size={16} />}</button>}
         {!display && !invitationOnly && <Link className="display-link best-sales-link" to="/best-sales"><Crown size={15} /> <span>Best Sales</span></Link>}
         {!display && !invitationOnly && <Link className="display-link" to="/display"><Monitor size={15} /> <span>TV Display</span></Link>}
         {!display && !invitationOnly && <button className="icon-button" onClick={onRefresh} title="Refresh data"><RefreshCw size={16} /></button>}
@@ -506,6 +507,7 @@ function pickRandomMembers(pool, count) {
 function RandomNamesPage({ members, status, lastUpdated, loading }) {
   const storageKey = "bootcamp2026-random-name-drawn-members";
   const animationTimers = useRef({ roll: null, finish: null, fireworks: null });
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const eligibleMembers = useMemo(() => members
     .filter((member) => member.name?.trim())
     .map((member) => ({ ...member, drawKey: String(member.id || `${member.teamId}:${member.name.trim().toLowerCase()}`) })), [members]);
@@ -525,6 +527,17 @@ function RandomNamesPage({ members, status, lastUpdated, loading }) {
   const [drawError, setDrawError] = useState("");
   const drawnSet = useMemo(() => new Set(drawnKeys), [drawnKeys]);
   const remainingMembers = useMemo(() => eligibleMembers.filter((member) => !drawnSet.has(member.drawKey)), [eligibleMembers, drawnSet]);
+
+  useEffect(() => {
+    const syncFullscreenState = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreenState);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else document.documentElement.requestFullscreen?.();
+  };
 
   useEffect(() => {
     try {
@@ -583,7 +596,7 @@ function RandomNamesPage({ members, status, lastUpdated, loading }) {
           })}
         </div>)}
       </div>}
-      <Header status={status} lastUpdated={lastUpdated} />
+      <Header status={status} lastUpdated={lastUpdated} invitationOnly showFullscreen isFullscreen={isFullscreen} onToggleFullscreen={toggleFullscreen} />
       <section className="random-names-hero">
         <span className="random-names-kicker"><Shuffle size={15} /> BOOTCAMP 2026 · NAME DRAW</span>
         <h1>Undian Doorprize</h1>
