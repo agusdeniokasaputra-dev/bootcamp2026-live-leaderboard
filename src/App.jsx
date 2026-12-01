@@ -200,26 +200,26 @@ const bestSalesRegions = [
     name: "Regional Bali 1",
     accent: "regional-gold",
     sales: [
-      ["Branch A", "KADEK ADITYA PRADIPTA YASA"],
-      ["Branch B", "I KOMANG ERIK SASTRAWAN"],
-      ["Branch C", "ARQHI SUHADA HARYO WICAKSONO"]
+      ["Branch A", "KADEK ADITYA PRADIPTA YASA", "Branch Denpasar"],
+      ["Branch B", "I KOMANG ERIK SASTRAWAN", "Branch Badung Nusa Dua"],
+      ["Branch C", "ARQHI SUHADA HARYO WICAKSONO", "Branch Badung Ungasan"]
     ]
   },
   {
     name: "Regional Bali 2",
     accent: "regional-coral",
     sales: [
-      ["Branch A", "DESAK AYU AGUNG INDIRA DEWI"],
-      ["Branch B", "I DEWA GEDE AGUNG CAHYA DHARMA KUSUMA"],
-      ["Branch C", "I KADEK AGUS PINDIARTHO WIDNYANA"]
+      ["Branch A", "DESAK AYU AGUNG INDIRA DEWI", "Branch Gianyar"],
+      ["Branch B", "I DEWA GEDE AGUNG CAHYA DHARMA KUSUMA", "Branch Klungkung Semarapura"],
+      ["Branch C", "I KADEK AGUS PINDIARTHO WIDNYANA", "Branch Karangasem Amlapura"]
     ]
   },
   {
     name: "Regional Bali 3",
     accent: "regional-violet",
     sales: [
-      ["Branch B", "NI KADEK ANA YUNITA SETIA DEWI"],
-      ["Branch C", "MUFIDAH EKA ALVA NADYA"]
+      ["Branch B", "NI KADEK ANA YUNITA SETIA DEWI", "Branch Tabanan Nyitdah"],
+      ["Branch C", "MUFIDAH EKA ALVA NADYA", "Branch Buleleng Pancasari"]
     ]
   }
 ];
@@ -257,11 +257,12 @@ function BestSalesListPage({ status, lastUpdated, preview = false }) {
               <Crown className="sales-region-crown" size={25} />
             </header>
             <div className="sales-winners">
-              {region.sales.map(([branch, name], personIndex) => (
+              {region.sales.map(([branch, name, location], personIndex) => (
                 <div className="sales-winner" key={branch}>
                   <span className="sales-winner-medal" aria-hidden="true">{personIndex === 0 ? "✦" : "★"}</span>
                   <span className="sales-winner-branch">{branch}</span>
                   <strong>{name}</strong>
+                  <small className="sales-winner-location">{location}</small>
                 </div>
               ))}
             </div>
