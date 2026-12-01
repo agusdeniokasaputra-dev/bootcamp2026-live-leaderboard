@@ -68,7 +68,7 @@ function App() {
           <TeamDetailPage teams={teams} members={data.members} history={data.scoreHistory} status={status} />
         } />
         <Route path="/display" element={
-          <DisplayPage teams={teams} status={status} lastUpdated={data.lastUpdated} loading={loading} />
+          <DisplayPage teams={teams} members={data.members} status={status} lastUpdated={data.lastUpdated} loading={loading} />
         } />
         <Route path="/best-sales" element={<BestSalesPage />} />
         <Route path="/best-sales-list" element={<BestSalesListPage status={status} lastUpdated={data.lastUpdated} />} />
@@ -491,7 +491,7 @@ function TeamDetailPage({ teams, members, history, status }) {
   );
 }
 
-function DisplayPage({ teams, status, lastUpdated, loading }) {
+function DisplayPage({ teams, members, status, lastUpdated, loading }) {
   const [clock, setClock] = useState(new Date());
   useEffect(() => {
     const id = window.setInterval(() => setClock(new Date()), 1000);
@@ -514,12 +514,12 @@ function DisplayPage({ teams, status, lastUpdated, loading }) {
       {loading && !teams.length ? <LoadingState /> : (
         <div className="display-grid">
           {teams.map((team) => (
-            <div className={`display-team ${team.rank <= 3 ? `display-top-${team.rank}` : ""}`} key={team.id}>
+            <Link to={`/team/${encodeURIComponent(team.id)}`} className={`display-team ${team.rank <= 3 ? `display-top-${team.rank}` : ""}`} key={team.id} aria-label={`Lihat anggota ${team.name}`}>
               <span className="display-rank">{team.rank <= 3 ? medalStyles[team.rank].icon : `#${team.rank}`}</span>
               <span className="display-team-color" style={{ background: team.color }} />
-              <span className="display-team-name">{team.name}<small>{team.memberCount} MEMBERS</small></span>
+              <span className="display-team-name">{team.name}<small>{members.filter((member) => member.teamId === team.id).length || team.memberCount} MEMBERS · KLIK UNTUK DETAIL</small></span>
               <strong>{formatScore(team.totalScore)} <small>PTS</small></strong>
-            </div>
+            </Link>
           ))}
         </div>
       )}
