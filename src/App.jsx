@@ -71,6 +71,7 @@ function App() {
           <DisplayPage teams={teams} status={status} lastUpdated={data.lastUpdated} loading={loading} />
         } />
         <Route path="/best-sales" element={<BestSalesPage status={status} lastUpdated={data.lastUpdated} />} />
+        <Route path="/game-score" element={<GameScorePage />} />
         <Route path="/invitation" element={<InvitationPage status={status} lastUpdated={data.lastUpdated} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
@@ -114,6 +115,44 @@ function HomeButton({ display = false }) {
   return <Link to="/" className={`home-game-button${display ? " home-game-button-display" : ""}`} aria-label="Kembali ke home" title="Kembali ke home">
     <Trophy size={19} strokeWidth={2.4} />
   </Link>;
+}
+
+function GameScorePage() {
+  const target = new Date("2026-12-04T13:00:00+08:00").getTime();
+  const [now, setNow] = useState(Date.now());
+  const navigate = useNavigate();
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (now >= target) navigate("/", { replace: true });
+  }, [now, navigate, target]);
+
+  const remaining = Math.max(0, Math.floor((target - now) / 1000));
+  const units = [
+    ["HARI", Math.floor(remaining / 86400)],
+    ["JAM", Math.floor((remaining % 86400) / 3600)],
+    ["MENIT", Math.floor((remaining % 3600) / 60)],
+    ["DETIK", remaining % 60]
+  ];
+
+  if (now >= target) return null;
+  return (
+    <main className="game-score-coming-soon">
+      <div className="coming-soon-card">
+        <Trophy className="coming-soon-trophy" size={48} fill="currentColor" />
+        <p className="coming-soon-kicker">BOOTCAMP 2026</p>
+        <h1>GAMES SCORE</h1>
+        <p className="coming-soon-label">COMING SOON</p>
+        <div className="coming-soon-countdown" aria-label="Hitung mundur pembukaan leaderboard">
+          {units.map(([label, value]) => <div className="coming-soon-unit" key={label}><strong>{String(value).padStart(2, "0")}</strong><span>{label}</span></div>)}
+        </div>
+        <p className="coming-soon-date">4 DESEMBER 2026 · 13.00 WITA</p>
+        <Link className="coming-soon-back" to="/invitation"><ArrowLeft size={16} /> Kembali ke Invitation</Link>
+      </div>
+    </main>
+  );
 }
 
 function BestSalesPage({ status, lastUpdated }) {
@@ -193,7 +232,7 @@ function InvitationPage({ status, lastUpdated }) {
         </section>
 
         <nav className="invitation-shortcuts" aria-label="Menu Bootcamp">
-          <Link className="invitation-shortcut games-shortcut" to="/">
+          <Link className="invitation-shortcut games-shortcut" to="/game-score">
             <Trophy className="shortcut-icon" size={43} fill="currentColor" />
             <strong>BOOTCAMP<br />GAMES SCORE</strong><span className="shortcut-arrow"><ArrowUpRight size={25} /></span>
           </Link>
