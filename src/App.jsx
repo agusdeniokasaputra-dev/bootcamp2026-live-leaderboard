@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, Home, MapPin, Maximize, Medal, Minimize, Music2,
-  Monitor, RefreshCw, Shuffle, Signal, SignalZero, Trophy, Users, Volume2, Wifi, WifiOff
+  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Check, ClipboardList, Clock3, Crown, ExternalLink, Home, MapPin, Maximize, Medal, Minimize, Music2,
+  Monitor, RefreshCw, Shuffle, Signal, SignalZero, Trophy, Users, Volume2, Wifi, WifiOff, X
 } from "lucide-react";
 import { fetchLeaderboard, getPollInterval, isDemoMode } from "./services/googleSheetsApi";
 import { formatScore, rankTeams } from "./utils/ranking";
@@ -76,6 +76,7 @@ function App() {
         <Route path="/best-sales-preview" element={<BestSalesListPage status={status} lastUpdated={data.lastUpdated} preview />} />
         <Route path="/game-score" element={<GameScorePage />} />
         <Route path="/invitation" element={<InvitationPage />} />
+        <Route path="/do-and-donts" element={<DoAndDontsPage status={status} lastUpdated={data.lastUpdated} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
@@ -340,13 +341,19 @@ function InvitationPage() {
           <p className="invitation-time">10.00 WITA</p>
         </motion.section>
 
-        <motion.section className="invitation-location" {...reveal(0.38)}>
-          <MapPin className="invitation-pin" size={46} fill="currentColor" />
-          <div className="invitation-location-copy"><span>LOKASI</span><strong>Riak Coffee</strong><p>Pancasari, Buleleng, Bali</p></div>
-          <a className="maps-button" href="https://www.google.com/maps/search/?api=1&query=Riak+Coffee+Pancasari+Buleleng+Bali" target="_blank" rel="noreferrer" aria-label="Buka lokasi Riak Coffee di Google Maps">
-            <ExternalLink size={31} /><span>Buka di Google Maps</span>
-          </a>
-        </motion.section>
+        <motion.div className="invitation-info-row" {...reveal(0.38)}>
+          <section className="invitation-location">
+            <MapPin className="invitation-pin" size={46} fill="currentColor" />
+            <div className="invitation-location-copy"><span>LOKASI</span><strong>Riak Coffee</strong><p>Pancasari, Buleleng, Bali</p></div>
+            <a className="maps-button" href="https://www.google.com/maps/search/?api=1&query=Riak+Coffee+Pancasari+Buleleng+Bali" target="_blank" rel="noreferrer" aria-label="Buka lokasi Riak Coffee di Google Maps">
+              <ExternalLink size={31} /><span>Buka di Google Maps</span>
+            </a>
+          </section>
+          <Link className="invitation-shortcut announcement-shortcut" to="/do-and-donts">
+            <ClipboardList className="shortcut-icon" size={39} />
+            <strong>DO'S &<br />DON'TS</strong><span className="shortcut-arrow"><ArrowUpRight size={23} /></span>
+          </Link>
+        </motion.div>
 
         <motion.nav className="invitation-shortcuts" aria-label="Menu Bootcamp" {...reveal(0.48)}>
           <Link className="invitation-shortcut games-shortcut" to="/game-score">
@@ -369,6 +376,54 @@ function formatTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
   return date.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+const bootcampDos = [
+  ["Datang tepat waktu.", "Open Gate pukul 10.00 WITA dan Close Gate pukul 11.00 WITA. Jangan sampai terlambat!"],
+  ["Membawa baju cadangan", "untuk menjaga kenyamanan selama kegiatan."],
+  ["Menggunakan pakaian dan alas kaki yang nyaman", "sesuai aktivitas bootcamp."],
+  ["Membawa perlengkapan pribadi", "seperti handuk, perlengkapan mandi, obat pribadi, dan kebutuhan lainnya."],
+  ["Menjaga kebersihan dan kerapian", "area kegiatan selama acara berlangsung."],
+  ["Aktif berpartisipasi", "dalam setiap sesi, games, diskusi, dan aktivitas kelompok."],
+  ["Menjaga kekompakan dan solidaritas", "dengan seluruh peserta."],
+  ["Mengikuti arahan panitia", "dan memperhatikan setiap informasi yang disampaikan."],
+  ["Membawa semangat positif", "energi, dan antusiasme selama bootcamp."]
+];
+
+const bootcampDonts = [
+  ["Dilarang pulang sebelum acara selesai", "tanpa izin dari panitia."],
+  ["Jangan datang melewati waktu Close Gate", "pukul 11.00 WITA."],
+  ["Jangan meninggalkan area kegiatan", "tanpa sepengetahuan panitia."],
+  ["Jangan mengganggu atau merusak", "fasilitas yang tersedia."],
+  ["Jangan membuang sampah sembarangan.", ""],
+  ["Jangan bersikap individualis", "atau mengabaikan kerja sama tim."],
+  ["Jangan melakukan tindakan yang membahayakan", "diri sendiri maupun peserta lain."],
+  ["Jangan membawa atau mengonsumsi", "barang terlarang selama kegiatan."],
+  ["Jangan mengabaikan instruksi, jadwal, dan peraturan", "yang telah ditetapkan panitia."]
+];
+
+function DoAndDontsPage({ status, lastUpdated }) {
+  return (
+    <main className="page-shell do-and-donts-page">
+      <Header status={status} lastUpdated={lastUpdated} invitationOnly />
+      <section className="guidelines-hero">
+        <span>BOOTCAMP 2026 · PENGUMUMAN</span>
+        <h1>Do’s <i>&</i> Don’ts</h1>
+        <p>Panduan singkat agar kegiatan bootcamp berjalan aman, nyaman, dan seru untuk semua.</p>
+      </section>
+      <section className="guidelines-grid" aria-label="Pengumuman Do’s dan Don’ts">
+        <article className="guidelines-card guidelines-do">
+          <header><span className="guidelines-icon"><Check size={20} /></span><div><span>YANG PERLU DILAKUKAN</span><h2>DO’S</h2></div><b>09</b></header>
+          <ol>{bootcampDos.map(([lead, detail], index) => <li key={lead}><span>{String(index + 1).padStart(2, "0")}</span><p><strong>{lead}</strong> {detail}</p></li>)}</ol>
+        </article>
+        <article className="guidelines-card guidelines-dont">
+          <header><span className="guidelines-icon"><X size={20} /></span><div><span>YANG HARUS DIHINDARI</span><h2>DON’TS</h2></div><b>09</b></header>
+          <ol>{bootcampDonts.map(([lead, detail], index) => <li key={lead}><span>{String(index + 1).padStart(2, "0")}</span><p><strong>{lead}</strong> {detail}</p></li>)}</ol>
+        </article>
+      </section>
+      <Footer />
+    </main>
+  );
 }
 
 function LeaderboardPage({ teams, status, error, loading, lastUpdated, onRefresh }) {
