@@ -27,7 +27,7 @@ Jalankan fungsi `setupSheets()` satu kali dari editor Apps Script. Berikan izin 
 
 **TEAMS**: `Team_ID | Team_Name | Team_Color | Team_Leader | Total_Score | Status`
 
-**MEMBERS**: `Member_ID | Team_ID | Member_Name`
+**MEMBERS**: `Member_ID | Team_ID | Member_Name | Peran` — isi `Korti` atau `Anggota` untuk membedakan peran member.
 
 **SCORE_HISTORY**: `Timestamp | Team_ID | Team_Name | Activity | Score | Description`
 

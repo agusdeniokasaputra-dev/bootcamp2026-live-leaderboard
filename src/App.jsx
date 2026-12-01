@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, MapPin, Medal,
-  Monitor, RefreshCw, Signal, SignalZero, Trophy, Users, Wifi, WifiOff
+  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, MapPin, Medal, Music2,
+  Monitor, RefreshCw, Signal, SignalZero, Trophy, Users, Volume2, Wifi, WifiOff
 } from "lucide-react";
 import { fetchLeaderboard, getPollInterval, isDemoMode } from "./services/googleSheetsApi";
 import { formatScore, rankTeams } from "./utils/ranking";
@@ -70,9 +70,11 @@ function App() {
         <Route path="/display" element={
           <DisplayPage teams={teams} status={status} lastUpdated={data.lastUpdated} loading={loading} />
         } />
-        <Route path="/best-sales" element={<BestSalesPage status={status} lastUpdated={data.lastUpdated} />} />
+        <Route path="/best-sales" element={<BestSalesPage />} />
+        <Route path="/best-sales-list" element={<BestSalesListPage status={status} lastUpdated={data.lastUpdated} />} />
+        <Route path="/best-sales-preview" element={<BestSalesListPage status={status} lastUpdated={data.lastUpdated} preview />} />
         <Route path="/game-score" element={<GameScorePage />} />
-        <Route path="/invitation" element={<InvitationPage status={status} lastUpdated={data.lastUpdated} />} />
+        <Route path="/invitation" element={<InvitationPage />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
@@ -155,7 +157,7 @@ function GameScorePage() {
   );
 }
 
-function BestSalesPage({ status, lastUpdated }) {
+function BestSalesPage() {
   const target = new Date("2026-12-04T17:00:00+08:00").getTime();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -163,6 +165,10 @@ function BestSalesPage({ status, lastUpdated }) {
     return () => window.clearInterval(timer);
   }, []);
   const remaining = Math.max(0, Math.floor((target - now) / 1000));
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (now >= target) navigate("/best-sales-list", { replace: true });
+  }, [now, navigate, target]);
   const units = [
     ["HARI", Math.floor(remaining / 86400)],
     ["JAM", Math.floor((remaining % 86400) / 3600)],
@@ -170,9 +176,10 @@ function BestSalesPage({ status, lastUpdated }) {
     ["DETIK", remaining % 60]
   ];
 
+  if (now >= target) return null;
+
   return (
     <main className="page-shell">
-      <Header status={status} lastUpdated={lastUpdated} />
       <section className="best-sales-panel">
         <span className="eyebrow dark-eyebrow"><Crown size={14} /> BOOTCAMP 2026</span>
         <h1>Best Sales</h1>
@@ -181,13 +188,95 @@ function BestSalesPage({ status, lastUpdated }) {
           {units.map(([label, value]) => <div className="countdown-unit" key={label}><strong>{String(value).padStart(2, "0")}</strong><span>{label}</span></div>)}
         </div>
         <p className="sales-date">4 Desember 2026 · 17.00 WITA</p>
+        <Link className="best-sales-return" to="/invitation"><ArrowLeft size={16} /> Kembali ke Invitation</Link>
       </section>
       <Footer />
     </main>
   );
 }
 
-function InvitationPage({ status, lastUpdated }) {
+const bestSalesRegions = [
+  {
+    name: "Regional Bali 1",
+    accent: "regional-gold",
+    sales: [
+      ["Branch A", "KADEK ADITYA PRADIPTA YASA"],
+      ["Branch B", "I KOMANG ERIK SASTRAWAN"],
+      ["Branch C", "ARQHI SUHADA HARYO WICAKSONO"]
+    ]
+  },
+  {
+    name: "Regional Bali 2",
+    accent: "regional-coral",
+    sales: [
+      ["Branch A", "DESAK AYU AGUNG INDIRA DEWI"],
+      ["Branch B", "I DEWA GEDE AGUNG CAHYA DHARMA KUSUMA"],
+      ["Branch C", "I KADEK AGUS PINDIARTHO WIDNYANA"]
+    ]
+  },
+  {
+    name: "Regional Bali 3",
+    accent: "regional-violet",
+    sales: [
+      ["Branch B", "NI KADEK ANA YUNITA SETIA DEWI"],
+      ["Branch C", "MUFIDAH EKA ALVA NADYA"]
+    ]
+  }
+];
+
+function BestSalesListPage({ status, lastUpdated, preview = false }) {
+  const target = new Date("2026-12-04T17:00:00+08:00").getTime();
+  const [now, setNow] = useState(Date.now());
+  const navigate = useNavigate();
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (!preview && now < target) navigate("/best-sales", { replace: true });
+  }, [now, navigate, preview, target]);
+
+  if (!preview && now < target) return null;
+  return (
+    <main className={`page-shell best-sales-results-page${preview ? " best-sales-preview-page" : ""}`}>
+      <Header status={status} lastUpdated={lastUpdated} />
+      {preview && <p className="sales-preview-notice">PREVIEW · Tampilan ini hanya untuk pengecekan</p>}
+      <section className="sales-results-hero">
+        <div className="sales-hero-glow" aria-hidden="true" />
+        <span className="sales-results-kicker"><Crown size={15} fill="currentColor" /> BOOTCAMP 2026 · RECOGNITION</span>
+        <h1>BEST <span>SALES</span></h1>
+        <p>Merayakan pencapaian dan semangat para sales terbaik Bali.</p>
+        <div className="sales-results-date"><CalendarDays size={15} /> 4 DESEMBER 2026</div>
+      </section>
+      <section className="sales-regions" aria-label="Daftar Best Sales per regional">
+        {bestSalesRegions.map((region, index) => (
+          <article className={`sales-region-card ${region.accent}`} key={region.name}>
+            <header className="sales-region-heading">
+              <span className="sales-region-number">0{index + 1}</span>
+              <div><span>REGIONAL</span><h2>{region.name}</h2></div>
+              <Crown className="sales-region-crown" size={25} />
+            </header>
+            <div className="sales-winners">
+              {region.sales.map(([branch, name], personIndex) => (
+                <div className="sales-winner" key={branch}>
+                  <span className="sales-winner-medal" aria-hidden="true">{personIndex === 0 ? "✦" : "★"}</span>
+                  <span className="sales-winner-branch">{branch}</span>
+                  <strong>{name}</strong>
+                </div>
+              ))}
+            </div>
+          </article>
+        ))}
+      </section>
+      <Footer />
+    </main>
+  );
+}
+
+function InvitationPage() {
+  const reduceMotion = useReducedMotion();
+  const audioRef = useRef(null);
+  const [musicOn, setMusicOn] = useState(false);
   const target = new Date("2026-12-04T10:00:00+08:00").getTime();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -201,16 +290,40 @@ function InvitationPage({ status, lastUpdated }) {
     ["MINUTES", Math.floor((remaining % 3600) / 60)],
     ["SECONDS", remaining % 60]
   ];
+  const reveal = (delay = 0) => ({
+    initial: reduceMotion ? false : { opacity: 0, y: 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }
+  });
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (musicOn) {
+      audio.pause();
+      setMusicOn(false);
+      return;
+    }
+    try {
+      await audio.play();
+      setMusicOn(true);
+    } catch {
+      setMusicOn(false);
+    }
+  };
 
   return (
     <main className="invitation-page">
-      <Header status={status} lastUpdated={lastUpdated} />
+      <audio ref={audioRef} src="/Bootcamp%20Song.mp3" loop preload="none" />
       <div className="invitation-content">
-        <img className="invitation-logo" src="/logo_bootcamp.png" alt="Bootcamp 2026" />
-        <p className="invitation-kicker">HEY! YOU ARE INVITED TO</p>
-        <h1>BALI<br />BOOTCAMP<br /><span>2026</span></h1>
+        <motion.button className={`invitation-audio-toggle${musicOn ? " is-playing" : ""}`} type="button" onClick={toggleMusic} aria-pressed={musicOn} {...reveal(0)}>
+          {musicOn ? <Volume2 size={17} /> : <Music2 size={17} />}
+          <span>{musicOn ? "MATIKAN LAGU" : "PUTAR LAGU"}</span>
+        </motion.button>
+        <motion.img className="invitation-logo" src="/logo_bootcamp.png" alt="Bootcamp 2026" {...reveal(0)} />
+        <motion.p className="invitation-kicker" {...reveal(0.1)}>HEY! YOU ARE INVITED TO</motion.p>
+        <motion.h1 {...reveal(0.18)}>BALI<br />BOOTCAMP<br /><span>2026</span></motion.h1>
 
-        <section className="invitation-countdown" aria-label="Hitung mundur menuju Bootcamp">
+        <motion.section className="invitation-countdown" aria-label="Hitung mundur menuju Bootcamp" {...reveal(0.28)}>
           <h2>COUNTDOWN TO BOOTCAMP</h2>
           <div className="invitation-countdown-grid">
             {units.map(([label, value]) => (
@@ -221,17 +334,17 @@ function InvitationPage({ status, lastUpdated }) {
           </div>
           <p className="invitation-date"><CalendarDays size={21} /> <span>4 DESEMBER 2026</span></p>
           <p className="invitation-time">10.00 WITA</p>
-        </section>
+        </motion.section>
 
-        <section className="invitation-location">
+        <motion.section className="invitation-location" {...reveal(0.38)}>
           <MapPin className="invitation-pin" size={46} fill="currentColor" />
           <div className="invitation-location-copy"><span>LOKASI</span><strong>Riak Coffee</strong><p>Pancasari, Buleleng, Bali</p></div>
           <a className="maps-button" href="https://www.google.com/maps/search/?api=1&query=Riak+Coffee+Pancasari+Buleleng+Bali" target="_blank" rel="noreferrer" aria-label="Buka lokasi Riak Coffee di Google Maps">
             <ExternalLink size={31} /><span>Buka di Google Maps</span>
           </a>
-        </section>
+        </motion.section>
 
-        <nav className="invitation-shortcuts" aria-label="Menu Bootcamp">
+        <motion.nav className="invitation-shortcuts" aria-label="Menu Bootcamp" {...reveal(0.48)}>
           <Link className="invitation-shortcut games-shortcut" to="/game-score">
             <Trophy className="shortcut-icon" size={43} fill="currentColor" />
             <strong>BOOTCAMP<br />GAMES SCORE</strong><span className="shortcut-arrow"><ArrowUpRight size={25} /></span>
@@ -240,7 +353,7 @@ function InvitationPage({ status, lastUpdated }) {
             <BarChart3 className="shortcut-icon" size={43} />
             <strong>BEST SALES<br />2026</strong><span className="shortcut-arrow"><ArrowUpRight size={25} /></span>
           </Link>
-        </nav>
+        </motion.nav>
       </div>
       <Footer />
     </main>
@@ -359,7 +472,7 @@ function TeamDetailPage({ teams, members, history, status }) {
           <section className="content-card">
             <div className="card-heading"><h2>Team Members</h2><span>{teamMembers.length}</span></div>
             {teamMembers.length ? <div className="member-grid">{teamMembers.map((member, index) =>
-              <div className="member-item" key={member.id}><span>{String(index + 1).padStart(2, "0")}</span>{member.name}</div>
+              <div className="member-item" key={member.id}><span>{String(index + 1).padStart(2, "0")}</span><strong>{member.name}</strong>{member.role && <small className={`member-role${member.role.toLowerCase() === "korti" ? " member-role-korti" : ""}`}>{member.role}</small>}</div>
             )}</div> : <p className="muted">Belum ada data anggota.</p>}
           </section>
           <section className="content-card">

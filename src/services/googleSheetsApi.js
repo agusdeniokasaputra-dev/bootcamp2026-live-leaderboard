@@ -49,7 +49,8 @@ export async function fetchLeaderboard() {
     members: (payload.members || []).map((member) => ({
       id: String(member.memberId ?? ""),
       teamId: String(member.teamId ?? ""),
-      name: String(member.memberName ?? "")
+      name: String(member.memberName ?? ""),
+      role: String(member.role ?? member.Peran ?? member.Role ?? "")
     })),
     scoreHistory: (payload.scoreHistory || []).map((item) => ({
       timestamp: item.timestamp || "",
@@ -87,7 +88,8 @@ export function getDemoData() {
     Array.from({ length: 10 }, (_, i) => ({
       id: `${team.id}-M${String(i + 1).padStart(2, "0")}`,
       teamId: team.id,
-      name: `${["Andi", "Budi", "Citra", "Dewa", "Eka", "Fajar", "Gita", "Hana", "Indra", "Joko"][i]} ${team.name.split(" ")[0]}`
+      name: `${["Andi", "Budi", "Citra", "Dewa", "Eka", "Fajar", "Gita", "Hana", "Indra", "Joko"][i]} ${team.name.split(" ")[0]}`,
+      role: i === 0 ? "Korti" : "Anggota"
     }))
   );
   const scoreHistory = teams.flatMap((team, index) => [{

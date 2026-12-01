@@ -76,7 +76,8 @@ function getLeaderboardData_() {
     .map(row => ({
       memberId: clean_(row.Member_ID),
       teamId: clean_(row.Team_ID),
-      memberName: clean_(row.Member_Name)
+      memberName: clean_(row.Member_Name),
+      role: clean_(row.Peran || row.Role)
     }))
     .filter(row => row.teamId && row.memberName);
 
@@ -169,7 +170,7 @@ function setupSheets() {
       ["T005", "Golden Eagles", "#C99A20", "Eka", "", "Active"]
     ]);
   createOrResetSheet_(ss, "MEMBERS",
-    ["Member_ID", "Team_ID", "Member_Name"],
+    ["Member_ID", "Team_ID", "Member_Name", "Peran"],
     makeDemoMembers_());
   createOrResetSheet_(ss, "SCORE_HISTORY",
     ["Timestamp", "Team_ID", "Team_Name", "Activity", "Score", "Description"],
@@ -203,7 +204,7 @@ function makeDemoMembers_() {
   for (let t = 1; t <= 5; t++) {
     names.forEach((name, i) => {
       rows.push(["M" + String(t).padStart(3, "0") + String(i + 1).padStart(2, "0"),
-        "T" + String(t).padStart(3, "0"), name + " " + t]);
+        "T" + String(t).padStart(3, "0"), name + " " + t, i === 0 ? "Korti" : "Anggota"]);
     });
   }
   return rows;
