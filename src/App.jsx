@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, MapPin, Medal, Music2,
-  Monitor, RefreshCw, Signal, SignalZero, Trophy, Users, Volume2, Wifi, WifiOff
+  ArrowLeft, ArrowUpRight, BarChart3, CalendarDays, Clock3, Crown, ExternalLink, Home, MapPin, Medal, Music2,
+  Monitor, RefreshCw, Shuffle, Signal, SignalZero, Trophy, Users, Volume2, Wifi, WifiOff
 } from "lucide-react";
 import { fetchLeaderboard, getPollInterval, isDemoMode } from "./services/googleSheetsApi";
 import { formatScore, rankTeams } from "./utils/ranking";
@@ -70,6 +70,7 @@ function App() {
         <Route path="/display" element={
           <DisplayPage teams={teams} members={data.members} status={status} lastUpdated={data.lastUpdated} loading={loading} />
         } />
+        <Route path="/acak-nama" element={<RandomNamesPage members={data.members} status={status} lastUpdated={data.lastUpdated} loading={loading} />} />
         <Route path="/best-sales" element={<BestSalesPage />} />
         <Route path="/best-sales-list" element={<BestSalesListPage status={status} lastUpdated={data.lastUpdated} />} />
         <Route path="/best-sales-preview" element={<BestSalesListPage status={status} lastUpdated={data.lastUpdated} preview />} />
@@ -92,21 +93,22 @@ function StatusPill({ status }) {
   return <span className={`status-pill ${cls}`}>{icon}{label}</span>;
 }
 
-function Header({ status, lastUpdated, onRefresh, display = false }) {
+function Header({ status, lastUpdated, onRefresh, display = false, invitationOnly = false }) {
   const location = useLocation();
+  const brandContent = <>
+    <img className="brand-logo" src="/mini-logo.png" alt="" />
+    <span><strong>BOOTCAMP <b>2026</b></strong><small>TEAM COMPETITION</small></span>
+  </>;
   return (
     <header className="site-header">
-      <Link to="/" className="brand-lockup" aria-label="Bootcamp 2026 home">
-        <img className="brand-logo" src="/mini-logo.png" alt="" />
-        <span><strong>BOOTCAMP <b>2026</b></strong><small>TEAM COMPETITION</small></span>
-      </Link>
+      {invitationOnly ? <span className="brand-lockup" aria-label="Bootcamp 2026">{brandContent}</span> : <Link to="/" className="brand-lockup" aria-label="Bootcamp 2026 home">{brandContent}</Link>}
       <div className="header-actions">
-        {!display && location.pathname !== "/" && <HomeButton />}
+        {!display && !invitationOnly && location.pathname !== "/" && <HomeButton />}
         <StatusPill status={status} />
-        {!display && <Link className="display-link invitation-link" to="/invitation"><CalendarDays size={15} /> <span>Invitation</span></Link>}
-        {!display && <Link className="display-link best-sales-link" to="/best-sales"><Crown size={15} /> <span>Best Sales</span></Link>}
-        {!display && <Link className="display-link" to="/display"><Monitor size={15} /> <span>TV Display</span></Link>}
-        {!display && <button className="icon-button" onClick={onRefresh} title="Refresh data"><RefreshCw size={16} /></button>}
+        {!display && <Link className="display-link invitation-link" to="/invitation"><Home size={15} /> <span>Invitation</span></Link>}
+        {!display && !invitationOnly && <Link className="display-link best-sales-link" to="/best-sales"><Crown size={15} /> <span>Best Sales</span></Link>}
+        {!display && !invitationOnly && <Link className="display-link" to="/display"><Monitor size={15} /> <span>TV Display</span></Link>}
+        {!display && !invitationOnly && <button className="icon-button" onClick={onRefresh} title="Refresh data"><RefreshCw size={16} /></button>}
       </div>
       <div className="last-updated"><Clock3 size={12} /> Update: {formatTime(lastUpdated)}</div>
     </header>
@@ -239,7 +241,7 @@ function BestSalesListPage({ status, lastUpdated, preview = false }) {
   if (!preview && now < target) return null;
   return (
     <main className={`page-shell best-sales-results-page${preview ? " best-sales-preview-page" : ""}`}>
-      <Header status={status} lastUpdated={lastUpdated} />
+      <Header status={status} lastUpdated={lastUpdated} invitationOnly />
       {preview && <p className="sales-preview-notice">PREVIEW · Tampilan ini hanya untuk pengecekan</p>}
       <section className="sales-results-hero">
         <div className="sales-hero-glow" aria-hidden="true" />
@@ -487,6 +489,116 @@ function TeamDetailPage({ teams, members, history, status }) {
           </section>
         </div>
       </div>
+      <Footer />
+    </main>
+  );
+}
+
+function pickRandomMembers(pool, count) {
+  const shuffled = [...pool];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled.slice(0, Math.min(Number(count), shuffled.length));
+}
+
+function RandomNamesPage({ members, status, lastUpdated, loading }) {
+  const storageKey = "bootcamp2026-random-name-drawn-members";
+  const animationTimers = useRef({ roll: null, finish: null });
+  const eligibleMembers = useMemo(() => members
+    .filter((member) => member.name?.trim())
+    .map((member) => ({ ...member, drawKey: String(member.id || `${member.teamId}:${member.name.trim().toLowerCase()}`) })), [members]);
+  const [drawCount, setDrawCount] = useState(1);
+  const [drawnKeys, setDrawnKeys] = useState(() => {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(storageKey) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  const [latestDraw, setLatestDraw] = useState([]);
+  const [rollingNames, setRollingNames] = useState([]);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [drawError, setDrawError] = useState("");
+  const drawnSet = useMemo(() => new Set(drawnKeys), [drawnKeys]);
+  const remainingMembers = useMemo(() => eligibleMembers.filter((member) => !drawnSet.has(member.drawKey)), [eligibleMembers, drawnSet]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(drawnKeys));
+    } catch {
+      // Keep the draw usable if browser storage is unavailable.
+    }
+  }, [drawnKeys]);
+
+  useEffect(() => () => {
+    window.clearInterval(animationTimers.current.roll);
+    window.clearTimeout(animationTimers.current.finish);
+  }, []);
+
+  const drawNames = () => {
+    if (!remainingMembers.length || isDrawing) return;
+    const count = Math.min(Number(drawCount), remainingMembers.length);
+    const finishDrawing = () => {
+      window.clearInterval(animationTimers.current.roll);
+      const selected = pickRandomMembers(remainingMembers, count);
+      setLatestDraw(selected);
+      setRollingNames([]);
+      setDrawnKeys((previous) => [...new Set([...previous, ...selected.map((member) => member.drawKey)])]);
+      setDrawError(selected.length < Number(drawCount) ? `Tersisa ${selected.length} nama, jadi semua nama yang tersedia ditampilkan.` : "");
+      setIsDrawing(false);
+    };
+
+    setLatestDraw([]);
+    setDrawError("");
+    setIsDrawing(true);
+    setRollingNames(pickRandomMembers(remainingMembers, count));
+    animationTimers.current.roll = window.setInterval(() => {
+      setRollingNames(pickRandomMembers(remainingMembers, count));
+    }, 85);
+    animationTimers.current.finish = window.setTimeout(finishDrawing, 10000);
+  };
+
+  const resetDraw = () => {
+    setDrawnKeys([]);
+    setLatestDraw([]);
+    setDrawError("");
+  };
+
+  return (
+    <main className="page-shell random-names-page">
+      <Header status={status} lastUpdated={lastUpdated} />
+      <section className="random-names-hero">
+        <span className="random-names-kicker"><Shuffle size={15} /> BOOTCAMP 2026 · NAME DRAW</span>
+        <h1>Acak Nama</h1>
+        <p>Setiap nama hanya akan terpilih satu kali sampai seluruh anggota mendapat giliran.</p>
+      </section>
+      <section className="random-names-panel">
+        <div className="random-names-controls">
+          <label htmlFor="random-name-count">Jumlah nama</label>
+          <select id="random-name-count" value={drawCount} onChange={(event) => setDrawCount(Number(event.target.value))} disabled={isDrawing}>
+            {Array.from({ length: 10 }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} nama</option>)}
+          </select>
+          <button className={`random-draw-button${isDrawing ? " is-drawing" : ""}`} onClick={drawNames} disabled={loading || isDrawing || remainingMembers.length === 0} aria-busy={isDrawing}>
+            <Shuffle size={16} /> {isDrawing ? "Mengacak nama..." : remainingMembers.length ? "Acak Nama" : "Semua Nama Sudah Keluar"}
+          </button>
+          <button className="random-reset-button" onClick={resetDraw} disabled={isDrawing || !drawnKeys.length}>
+            <RefreshCw size={15} /> Reset
+          </button>
+        </div>
+        <div className="random-names-progress"><Users size={16} /><span><strong>{remainingMembers.length}</strong> dari {eligibleMembers.length} nama belum terpilih</span></div>
+        {drawError && <p className="random-draw-note" role="status">{drawError}</p>}
+        {loading && !eligibleMembers.length ? <LoadingState /> : isDrawing || latestDraw.length ? (
+          <div className="random-draw-results" aria-live="polite">
+            <h2>{isDrawing ? "Sedang Mengacak Nama..." : "Nama Terpilih"}</h2>
+            <div className={isDrawing ? "random-draw-list is-rolling" : "random-draw-list"}>
+              {(isDrawing ? rollingNames : latestDraw).map((member, index) => <div className="random-draw-name" key={`${member.drawKey}-${index}`}><span>{String(index + 1).padStart(2, "0")}</span><strong>{member.name}</strong>{member.role?.trim().toLowerCase() === "korti" && <small>KORTI</small>}</div>)}
+            </div>
+          </div>
+        ) : <p className="random-empty-state">Pilih jumlah nama, lalu tekan Acak Nama untuk memulai.</p>}
+      </section>
       <Footer />
     </main>
   );
