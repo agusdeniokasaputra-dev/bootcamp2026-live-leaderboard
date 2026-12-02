@@ -16,6 +16,9 @@ const medalStyles = {
 
 function App() {
   const [data, setData] = useState({ teams: [], members: [], scoreHistory: [], lastUpdated: null });
+  const [musicOn, setMusicOn] = useState(false);
+  const [invitationOpened, setInvitationOpened] = useState(false);
+  const audioRef = useRef(null);
   const [status, setStatus] = useState(isDemoMode ? "demo" : "connecting");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -53,10 +56,31 @@ function App() {
   const teams = useMemo(() => rankTeams(data.teams), [data.teams]);
   const location = useLocation();
   const isDisplay = location.pathname === "/display";
+  const showMusicToggle = location.pathname !== "/invitation" || invitationOpened;
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (musicOn) {
+      audio.pause();
+      setMusicOn(false);
+      return;
+    }
+    try {
+      await audio.play();
+      setMusicOn(true);
+    } catch {
+      setMusicOn(false);
+    }
+  };
+  const openInvitation = () => {
+    if (!musicOn) void toggleMusic();
+    setInvitationOpened(true);
+  };
 
   return (
     <div className={isDisplay ? "app display-app" : "app"}>
       <div className="sunset-glow" aria-hidden="true" />
+      <audio ref={audioRef} src="/Bootcamp%20Song.mp3" loop preload="none" />
       <Routes>
         <Route path="/" element={
           <LeaderboardPage
@@ -75,10 +99,14 @@ function App() {
         <Route path="/best-sales-list" element={<BestSalesListPage status={status} lastUpdated={data.lastUpdated} />} />
         <Route path="/best-sales-preview" element={<BestSalesListPage status={status} lastUpdated={data.lastUpdated} preview />} />
         <Route path="/game-score" element={<GameScorePage />} />
-        <Route path="/invitation" element={<InvitationPage />} />
+        <Route path="/invitation" element={<InvitationPage invitationOpened={invitationOpened} onOpenInvitation={openInvitation} />} />
         <Route path="/do-and-donts" element={<DoAndDontsPage status={status} lastUpdated={data.lastUpdated} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      {showMusicToggle && <button className={`global-music-toggle${musicOn ? " is-playing" : ""}`} type="button" onClick={toggleMusic} aria-pressed={musicOn} aria-label={musicOn ? "Matikan lagu" : "Putar lagu"}>
+        {musicOn ? <Volume2 size={17} /> : <Music2 size={17} />}
+        <span>{musicOn ? "MATIKAN LAGU" : "PUTAR LAGU"}</span>
+      </button>}
     </div>
   );
 }
@@ -278,10 +306,8 @@ function BestSalesListPage({ status, lastUpdated, preview = false }) {
   );
 }
 
-function InvitationPage() {
+function InvitationPage({ invitationOpened, onOpenInvitation }) {
   const reduceMotion = useReducedMotion();
-  const audioRef = useRef(null);
-  const [musicOn, setMusicOn] = useState(false);
   const target = new Date("2026-12-04T10:00:00+08:00").getTime();
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -300,30 +326,33 @@ function InvitationPage() {
     animate: { opacity: 1, y: 0 },
     transition: { duration: reduceMotion ? 0 : 0.65, delay: reduceMotion ? 0 : delay, ease: [0.22, 1, 0.36, 1] }
   });
-  const toggleMusic = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (musicOn) {
-      audio.pause();
-      setMusicOn(false);
-      return;
-    }
-    try {
-      await audio.play();
-      setMusicOn(true);
-    } catch {
-      setMusicOn(false);
-    }
-  };
-
   return (
     <main className="invitation-page">
-      <audio ref={audioRef} src="/Bootcamp%20Song.mp3" loop preload="none" />
-      <div className="invitation-content">
-        <motion.button className={`invitation-audio-toggle${musicOn ? " is-playing" : ""}`} type="button" onClick={toggleMusic} aria-pressed={musicOn} {...reveal(0)}>
-          {musicOn ? <Volume2 size={17} /> : <Music2 size={17} />}
-          <span>{musicOn ? "MATIKAN LAGU" : "PUTAR LAGU"}</span>
-        </motion.button>
+      <AnimatePresence>
+        {!invitationOpened && <motion.section
+          className="invitation-open-screen"
+          initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.985 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.04, y: reduceMotion ? 0 : -14 }}
+          transition={{ duration: reduceMotion ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] }}
+          aria-label="Buka undangan Bootcamp 2026"
+        >
+          <motion.img className="invitation-open-logo" src="/logo_bootcamp.png" alt="Logo Bootcamp 2026" initial={reduceMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(18px)", scale: reduceMotion ? 1 : 0.84, y: reduceMotion ? 0 : -30 }} transition={{ duration: reduceMotion ? 0 : 0.75, delay: reduceMotion ? 0 : 0.12 }} />
+          <span className="invitation-open-kicker">YOU ARE INVITED TO</span>
+          <motion.button className="invitation-open-button" type="button" onClick={onOpenInvitation} whileHover={reduceMotion ? undefined : { scale: 1.04, y: -2 }} whileTap={reduceMotion ? undefined : { scale: 0.97 }}>
+            <span>Open Invitation</span>
+          </motion.button>
+          <span className="invitation-open-hint">Tekan untuk membuka undangan</span>
+        </motion.section>}
+      </AnimatePresence>
+      <AnimatePresence>
+      {invitationOpened && <motion.div
+        key="invitation-content"
+        className="invitation-content"
+        initial={{ opacity: 0, y: reduceMotion ? 0 : 22, scale: reduceMotion ? 1 : 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: reduceMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
+      >
         <motion.img className="invitation-logo" src="/logo_bootcamp.png" alt="Bootcamp 2026" {...reveal(0)} />
         <motion.p className="invitation-kicker" {...reveal(0.1)}>HEY! YOU ARE INVITED TO</motion.p>
         <motion.h1 {...reveal(0.18)}>BALI<br />BOOTCAMP<br /><span>2026</span></motion.h1>
@@ -365,8 +394,9 @@ function InvitationPage() {
             <strong>BEST SALES<br />2026</strong><span className="shortcut-arrow"><ArrowUpRight size={25} /></span>
           </Link>
         </motion.nav>
-      </div>
-      <Footer />
+      </motion.div>}
+      </AnimatePresence>
+      {invitationOpened && <Footer />}
     </main>
   );
 }
