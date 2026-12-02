@@ -589,12 +589,43 @@ function pickRandomMembers(pool, count) {
   return shuffled.slice(0, Math.min(Number(count), shuffled.length));
 }
 
+function normalizeDrawName(name) {
+  return String(name || "").normalize("NFC").trim().replace(/\s+/g, " ").toUpperCase();
+}
+
+const excludedRandomNames = new Set([
+  "KADEK INDRA KUSUMA HARTA",
+  "MAS ADHI DWI SAPUTRA",
+  "BIMA DARMAWANGSA DIPAYANA",
+  "DEWA NYOMAN INDRADHARMA",
+  "I DEWA GEDE AGUNG KURNIAWAN",
+  "MADE SURYA SEPTIAWAN",
+  "I KADEK ANDI PRANATA",
+  "PANDE PUTU WAHYU PRAMANDA",
+  "I MADE SUYANA",
+  "IRSAT MARUF",
+  "MOCHAMMAD IQBAL PAMUNGKAS",
+  "IRSYADUL IBAD",
+  "RADEN DIAR ARIEF DEWANGGA",
+  "KOMANG HERMA WANDA",
+  "KOMANG WAHYU DEWANTARA",
+  "PUTU RAKA MAHENDRA",
+  "RISMAWAN",
+  "I KADEK BAGUS SUKMA WIBAWA",
+  "I GEDE IKA IRAWAN",
+  "I GEDE AGUS DANA ISWARA",
+  "I MADE ARI DWI KURNIAWAN",
+  "JEREMIA REINER RUMUAT",
+  "M DWI ARYASA ENDYANA",
+  "I PUTU EKA SUPUTRA"
+].map(normalizeDrawName));
+
 function RandomNamesPage({ members, status, lastUpdated, loading }) {
   const storageKey = "bootcamp2026-random-name-drawn-members";
   const animationTimers = useRef({ roll: null, finish: null, fireworks: null });
   const [isFullscreen, setIsFullscreen] = useState(false);
   const eligibleMembers = useMemo(() => members
-    .filter((member) => member.name?.trim())
+    .filter((member) => member.name?.trim() && !excludedRandomNames.has(normalizeDrawName(member.name)))
     .map((member) => ({ ...member, drawKey: String(member.id || `${member.teamId}:${member.name.trim().toLowerCase()}`) })), [members]);
   const [drawCount, setDrawCount] = useState(1);
   const [drawnKeys, setDrawnKeys] = useState(() => {
